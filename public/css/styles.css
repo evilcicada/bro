@@ -1,0 +1,23 @@
+*{box-sizing:border-box}body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;color:#0f172a;background:#f8fafc}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.site-header{background:#0ea5e9;color:#fff}
+.site-header .header-inner{display:flex;align-items:center;justify-content:space-between}
+.logo{color:#fff;text-decoration:none;font-weight:700;font-size:20px}
+nav a,nav .btn{margin-left:12px;color:#fff;text-decoration:none}
+.btn{padding:10px 14px;border-radius:8px;border:1px solid #0ea5e9;background:#0ea5e9;color:#fff;cursor:pointer}
+.btn:hover{opacity:.9}
+.btn-secondary{background:transparent;border-color:#fff}
+.btn-link{background:transparent;border:none;color:#fff;cursor:pointer}
+.hero{background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#fff;padding:80px 0}
+.hero .cta .btn{margin-right:12px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px}
+.form label{display:block;margin-bottom:12px}
+.form input,.form select,.form textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.grid .full{grid-column:1/ -1}
+.row{display:flex;gap:8px}
+.messages{height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;padding:8px;margin-bottom:8px;background:#f1f5f9}
+.msg{padding:6px 8px;margin:4px 0;background:#fff;border-radius:6px}
+.msg.ai{background:#e0f2fe}
+.site-footer{margin-top:40px;padding:20px 0;color:#475569}

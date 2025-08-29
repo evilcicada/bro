@@ -1,0 +1,15 @@
+<% layout('layout') -%>
+<h2>Login</h2>
+<% if (typeof errors !== 'undefined' && errors.length) { %>
+  <div class="alert">
+    <% errors.forEach(e => { %>
+      <div><%= e.msg %></div>
+    <% }) %>
+  </div>
+<% } %>
+<form method="post" action="/auth/login" class="form card">
+  <label>Username<input name="username" required /></label>
+  <label>Password<input name="password" type="password" required /></label>
+  <button class="btn btn-primary" type="submit">Login</button>
+</form>
+<p>No account? <a href="/auth/register">Sign up</a></p>

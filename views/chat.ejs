@@ -1,0 +1,80 @@
+<% layout('layout') -%>
+<h2>Chat</h2>
+<div class="grid two">
+  <aside class="card">
+    <h3>Professionals</h3>
+    <ul id="pro-list">
+      <% professionals.forEach(p => { %>
+        <li><button class="link" data-id="<%= p._id %>"><%= p.username %> (<%= p.role %>)</button></li>
+      <% }) %>
+    </ul>
+  </aside>
+  <section class="card">
+    <div id="messages" class="messages"></div>
+    <form id="msg-form" class="row">
+      <input id="msg-input" placeholder="Type message..." />
+      <button class="btn" type="submit">Send</button>
+      <button class="btn btn-secondary" id="ask-ai" type="button">Ask AI</button>
+    </form>
+  </section>
+</div>
+<script>
+  const currentUserId = '<%= current.id %>';
+  const socket = io();
+  let activeRoomId = null;
+  let currentPeerId = null;
+
+  document.querySelectorAll('#pro-list button').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const otherUserId = btn.dataset.id;
+      currentPeerId = otherUserId;
+      const resp = await fetch('/chat/room', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ otherUserId }) });
+      const data = await resp.json();
+      activeRoomId = data.roomId;
+      socket.emit('joinRoom', activeRoomId);
+      const messagesResp = await fetch(`/chat/room/${activeRoomId}`);
+      const messagesData = await messagesResp.json();
+      const messagesDiv = document.getElementById('messages');
+      messagesDiv.innerHTML = '';
+      messagesData.messages.forEach(m => {
+        const el = document.createElement('div');
+        el.className = 'msg';
+        el.textContent = `${m.fromUser===currentUserId?'You':'Them'}: ${m.content}`;
+        messagesDiv.appendChild(el);
+      });
+    });
+  });
+
+  document.getElementById('msg-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('msg-input');
+    if (!activeRoomId || !currentPeerId) return;
+    const content = input.value.trim();
+    if (!content) return;
+    socket.emit('message', { roomId: activeRoomId, fromUserId: currentUserId, toUserId: currentPeerId, content });
+    input.value='';
+  });
+
+  socket.on('message', (m) => {
+    if (m.roomId !== activeRoomId) return;
+    const messagesDiv = document.getElementById('messages');
+    const el = document.createElement('div');
+    el.className = 'msg';
+    el.textContent = `${m.fromUser===currentUserId?'You':'Them'}: ${m.content}`;
+    messagesDiv.appendChild(el);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
+
+  document.getElementById('ask-ai').addEventListener('click', async () => {
+    const input = document.getElementById('msg-input');
+    const prompt = input.value.trim();
+    if (!prompt) return;
+    const resp = await fetch('/chat/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
+    const data = await resp.json();
+    const messagesDiv = document.getElementById('messages');
+    const el = document.createElement('div');
+    el.className = 'msg ai';
+    el.textContent = `AI: ${data.reply}`;
+    messagesDiv.appendChild(el);
+  });
+</script>
